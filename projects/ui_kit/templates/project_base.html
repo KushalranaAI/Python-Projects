@@ -4,11 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ config.get("PROJECT_TITLE", "Project") }}{% endblock %}</title>
+  {# Standalone run (python -m projects.<level>.<name>.web): the Learn in Public family palette, dark first. #}
   <style>
-    :root { --bg:#f6f7fb; --panel:#fff; --text:#1d2433; --muted:#667085; --accent:#4f46e5; --border:#e4e7ec; --ok:#12805c; --bad:#c4320a; }
-    @media (prefers-color-scheme: dark) { :root { --bg:#0f1220; --panel:#181c2e; --text:#e6e8f0; --muted:#98a2b3; --accent:#8b8cff; --border:#2a3048; --ok:#4ade80; --bad:#f97066; } }
-    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-    main { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+    :root { color-scheme: dark; --bg: #0a0c10; --bg-2: #0f1218; --panel: #141821; --panel-2: #1a1f2a; --panel-3: #222836;
+            --line: #232937; --line-2: #2e3546; --line-3: #3d4659; --border: var(--line); --text: #e8ebf2; --text-2: #b9c0cf;
+            --muted: #828aa0; --accent: #10b981; --accent-strong: #34d399; --on-accent: #03130c; --good: #22c55e; --ok: var(--good);
+            --warm: #eab308; --hot: #f97316; --bad: #ef4444; --code-bg: #0f1218; --code-text: #d6dbe5;
+            --r-sm: 8px; --r: 12px; --r-lg: 16px; --ring: 0 0 0 3px #10b98140; }
+    @media (prefers-color-scheme: light) {
+      :root { color-scheme: light; --bg: #f4f6f9; --bg-2: #ffffff; --panel: #ffffff; --panel-2: #f1f3f7; --panel-3: #e5e9f0;
+              --line: #e0e5ed; --line-2: #cfd6e1; --line-3: #b9c2d1; --text: #11151c; --text-2: #374151; --muted: #636c7e;
+              --accent: #059669; --accent-strong: #047857; --on-accent: #ffffff; --good: #16a34a; --warm: #a16207; --hot: #c2410c; --bad: #dc2626; }
+    }
+    body { margin: 0; font: 15px/1.55 "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    a { color: var(--accent-strong); }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 16px; }
+    h1 { letter-spacing: -0.025em; }
   </style>
   {% include "project_widgets.html" %}
 </head>

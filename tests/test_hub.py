@@ -39,7 +39,7 @@ def test_project_metadata_is_complete(project):
         assert (project.path / part).exists(), f"{project.slug}: missing {part}"
 
 
-@pytest.mark.parametrize("url", ["/", "/guides/"] + [f"/guides/{g.slug}" for g in catalog.guides()])
+@pytest.mark.parametrize("url", ["/", "/guides/", "/progress"] + [f"/guides/{g.slug}" for g in catalog.guides()])
 def test_site_pages(client, url):
     assert client.get(url).status_code == 200
 
@@ -60,3 +60,21 @@ def test_test_runner_rejects_other_origins(client):
     slug = PROJECTS[0].slug
     assert client.post(f"/api/projects/{slug}/tests", json={}, headers={"Origin": "https://evil.example"}).status_code == 403
     assert client.post(f"/api/projects/{slug}/tests", data="x", headers={"Content-Type": "text/plain"}).status_code == 403
+
+
+def test_family_shell_is_on_every_page(client):
+    for url in ("/", "/guides/", "/progress", f"/projects/{PROJECTS[0].slug}", f"/play/{PROJECTS[0].slug}/"):
+        html = client.get(url).data
+        assert b'<kr-roadmaps current="python"' in html, url
+        assert b'href="https://kushalranaai.github.io/learn-in-public/"' in html and b">Learn in Public</a>" in html, url
+
+
+def test_shared_module_is_served_as_javascript(client):
+    # a module script served as text/plain (Windows registry default) is refused by the browser
+    res = client.get("/static/design/roadmaps.js")
+    assert res.status_code == 200 and "javascript" in res.headers["Content-Type"]
+    res.close()
+
+
+def test_static_test_count_matches_the_suites():
+    assert catalog.total_tests() == sum(p.test_count for p in PROJECTS) > 250

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -65,6 +66,10 @@ class Project:
     def web_command(self) -> str:
         return f"python -m {self.package}.web"
 
+    @property
+    def test_count(self) -> int:
+        return count_tests(self.path / "tests")
+
     def source_files(self) -> list[Path]:
         """Every source file of the project, domain code first, tests last."""
         files = [p for p in self.path.rglob("*") if p.is_file() and p.suffix in SOURCE_SUFFIXES and "__pycache__" not in p.parts]
@@ -75,6 +80,33 @@ class Project:
                     p.name in ("cli.py", "web.py"), str(rel))
 
         return sorted(files, key=rank)
+
+
+def _cases(decorator: ast.expr) -> int:
+    """How many cases a @pytest.mark.parametrize(names, [...]) decorator adds (1 for anything else)."""
+    if isinstance(decorator, ast.Call) and getattr(decorator.func, "attr", "") == "parametrize" and len(decorator.args) > 1:
+        values = decorator.args[1]
+        if isinstance(values, (ast.List, ast.Tuple)):
+            return len(values.elts)
+    return 1
+
+
+@lru_cache(maxsize=None)
+def count_tests(folder: Path) -> int:
+    """Counts the pytest cases in a tests folder without running them (parametrized cases included)."""
+    total = 0
+    for file in folder.glob("test_*.py") if folder.exists() else ():
+        for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                n = 1
+                for d in node.decorator_list:
+                    n *= _cases(d)
+                total += n
+    return total
+
+
+def total_tests() -> int:
+    return sum(p.test_count for p in projects())
 
 
 def _project(level: str, folder: Path) -> Project:

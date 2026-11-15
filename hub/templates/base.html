@@ -1,40 +1,76 @@
+{% from "_icons.html" import icon, logo, mark %}
+{%- set section = section | default("") -%}
+{%- set with_outline = with_outline | default(false) -%}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Python Projects{% endblock %} · Learn Python by building</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
-  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <title>{% block title %}Home{% endblock %} · {{ BRAND.product }}</title>
+  <meta name="description" content="{{ BRAND.tagline }}: step-by-step build guides, diagrams, full source code and tests you run from the browser.">
+  <meta name="author" content="{{ BRAND.name }}">
+  <meta property="og:site_name" content="{{ BRAND.product }}">
+  <meta property="og:title" content="{{ BRAND.product }} - built by {{ BRAND.name }}">
+  <meta name="twitter:site" content="@KushalranaAI">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2310b981'/><g fill='none' stroke='%2303130c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='m9.5 11 5 5-5 5'/><path d='M17 21.5h6'/></g></svg>">
+  <script>
+    /* dark by default; the choice is applied before the first paint so the page never flashes */
+    (function () { try { var t = localStorage.getItem("pp-theme") === "light" ? "light" : "dark"; var r = document.documentElement; r.dataset.theme = t; r.style.colorScheme = t; } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='design/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='design/base.css') }}">
   <link rel="stylesheet" href="{{ url_for('site.pygments_stylesheet') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script type="module" src="{{ url_for('static', filename='design/roadmaps.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
 <body>
-<div class="shell">
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="{{ url_for('site.home') }}">🐍 Python Projects<small>Learn clean Python &amp; OOP by building 20 apps</small></a>
-    <nav class="topnav">
-      <a href="{{ url_for('site.home') }}">Home</a>
-      <a href="{{ url_for('site.guides') }}">Guides</a>
+<div class="app">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="nav">
+    {% if with_outline %}
+      <button type="button" class="icon-btn menu-btn" data-outline-toggle aria-controls="outline" aria-expanded="false" aria-label="Show the course outline">{{ icon("menu", 18) }}</button>
+    {% endif %}
+    <a href="{{ url_for('site.home') }}" class="brand" aria-label="{{ BRAND.product }}, home">{{ logo() }} <span>{{ BRAND.product }}</span></a>
+    <nav aria-label="Main">
+      <a href="{{ url_for('site.home') }}#catalogue" class="{{ 'active' if section == 'projects' }}" {% if section == 'projects' %}aria-current="page"{% endif %} title="Projects">{{ icon("projects") }} <span class="nav-label">Projects</span></a>
+      <a href="{{ url_for('site.guides') }}" class="{{ 'active' if section == 'guides' }}" {% if section == 'guides' %}aria-current="page"{% endif %} title="Guides">{{ icon("guides") }} <span class="nav-label">Guides</span></a>
+      <a href="{{ url_for('site.progress') }}" class="{{ 'active' if section == 'progress' }}" {% if section == 'progress' %}aria-current="page"{% endif %} title="Your progress">{{ icon("progress") }} <span class="nav-label">Progress</span></a>
     </nav>
-    {% for level, items in catalog.by_level().items() %}
-      <details class="nav-level" {% if not current_project or current_project.level == level %}open{% endif %}>
-        <summary>{{ LEVEL_INFO[level][0] }} {{ LEVEL_INFO[level][1] }} <span class="count" data-level-count="{{ level }}">{{ items|length }}</span></summary>
-        <ul>
-          {% for p in items %}
-            <li><a href="{{ url_for('site.project', slug=p.slug) }}" class="{% if current_project and current_project.slug == p.slug %}active{% endif %}">
-              <span class="done-dot" data-done="{{ p.slug }}"></span>{{ p.icon }} {{ p.title }}</a></li>
-          {% endfor %}
-        </ul>
-      </details>
-    {% endfor %}
-    <p class="sidebar-foot">Runs locally · <code>python start.py</code></p>
-  </aside>
-  <main class="main">
-    <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
-    {% block content %}{% endblock %}
-  </main>
+    <kr-roadmaps current="python" total="{{ catalog.projects() | length }}"></kr-roadmaps>
+    <span class="grow"></span>
+    <a href="{{ url_for('site.progress') }}" class="nav-count" title="Projects you have completed" data-nav-count hidden>
+      <span class="meter thin"><span data-progress-meter></span></span><span><b data-progress-count>0</b>/{{ catalog.projects() | length }}</span>
+    </a>
+    <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Switch to light theme" title="Switch theme">{{ icon("sun", 17, "i-sun") }}{{ icon("moon", 17, "i-moon") }}</button>
+    <div class="read-progress" aria-hidden="true"><div data-read-progress></div></div>
+  </header>
+
+  <div class="app-body{{ ' has-outline' if with_outline }}">
+    {% if with_outline %}
+      {% include "_outline.html" %}
+      <div class="scrim" data-outline-scrim hidden></div>
+    {% endif %}
+    <div class="content">
+      <main id="main" class="main{% block main_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <footer class="credit">
+    <span class="credit-text">
+      <span class="credit-wide">Built by </span><a href="{{ BRAND.links[0].href }}" target="_blank" rel="noopener noreferrer">{{ BRAND.name }}</a>
+      · <span class="credit-wide">Part of </span><a href="{{ BRAND.family.href }}" title="{{ BRAND.family.name }}: every roadmap by {{ BRAND.name }}">{{ BRAND.family.name }}</a>
+    </span>
+    <nav class="credit-links" aria-label="{{ BRAND.name }} on the web">
+      {% for l in BRAND.links %}<a href="{{ l.href }}" target="_blank" rel="noopener noreferrer me" title="{{ BRAND.name }} on {{ l.label }}" aria-label="{{ BRAND.name }} on {{ l.label }}">{{ mark(l.id) }}</a>{% endfor %}
+    </nav>
+  </footer>
 </div>
+
+{# Every project in course order: app.js reads it for progress, "up next" and the roadmap switcher. #}
+<script type="application/json" id="pp-projects">{{ course_index() | tojson }}</script>
 <script src="{{ url_for('static', filename='vendor/mermaid.min.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% block scripts %}{% endblock %}

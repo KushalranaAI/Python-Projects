@@ -1,12 +1,29 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set section = "guides" %}
+{% set with_outline = true %}
 {% block title %}{{ guide.title }}{% endblock %}
+{% block main_class %} reading{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{{ url_for('site.guides') }}">Guides</a> · Guide {{ guide.order }}</p>
-<h1>{{ guide.icon }} {{ guide.title }}</h1>
-<p class="lead">{{ guide.summary }}</p>
-<article class="prose">{{ guide.body | markdown }}</article>
-<nav class="prevnext">
-  {% if prev %}<a class="card" href="{{ url_for('site.guide', slug=prev.slug) }}"><small>← Previous</small>{{ prev.title }}</a>{% else %}<span></span>{% endif %}
-  {% if next %}<a class="card right" href="{{ url_for('site.guide', slug=next.slug) }}"><small>Next →</small>{{ next.title }}</a>{% endif %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('site.guides') }}">{{ icon("chevron-left", 14) }} Guides</a>
+  <span>/</span>
+  <span>Guide {{ guide.order }} of {{ catalog.guides() | length }}</span>
 </nav>
+<div class="lesson-meta-row">
+  <span class="pill">{{ icon("guides", 12) }} Guide {{ guide.order }}</span>
+  <span class="pill">{{ icon("clock", 12) }} {{ [((guide.body | wordcount) / 200) | round(0, "ceil") | int, 1] | max }} min read</span>
+</div>
+<header class="page-head">
+  <h1><span class="h1-emoji" aria-hidden="true">{{ guide.icon }}</span> {{ guide.title }}</h1>
+  <p class="lead">{{ guide.summary }}</p>
+</header>
+<article class="prose">{{ guide.body | markdown }}</article>
+<div class="lesson-foot">
+  <nav class="pager" aria-label="More guides">
+    {% if prev %}<a class="pager-card" href="{{ url_for('site.guide', slug=prev.slug) }}"><small>{{ icon("arrow-left", 12) }} Previous</small><b>{{ prev.title }}</b></a>{% else %}<span></span>{% endif %}
+    {% if next %}<a class="pager-card next" href="{{ url_for('site.guide', slug=next.slug) }}"><small>Next {{ icon("arrow-right", 12) }}</small><b>{{ next.title }}</b></a>
+    {% else %}<a class="pager-card next" href="{{ url_for('site.home') }}#catalogue"><small>Put it to work {{ icon("arrow-right", 12) }}</small><b>Build the 20 projects</b></a>{% endif %}
+  </nav>
+</div>
 {% endblock %}

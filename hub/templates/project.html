@@ -1,67 +1,96 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set section = "projects" %}
+{% set with_outline = true %}
 {% block title %}{{ project.title }}{% endblock %}
+{% block main_class %} project-page{% endblock %}
 {% block content %}
-<p class="crumbs">{{ LEVEL_INFO[project.level][0] }} {{ LEVEL_INFO[project.level][1] }} · Project {{ project.order }}</p>
-<h1>{{ project.icon }} {{ project.title }}</h1>
-<p class="lead">{{ project.summary }}</p>
-<div class="row">
-  <a class="btn primary" href="/play/{{ project.slug }}/" target="_self">▶ Open the app</a>
-  <button class="btn" data-tab-link="tests">🧪 Run the tests</button>
-  <button class="btn" data-tab-link="code">📄 Read the code</button>
-  <label class="btn ghost"><input type="checkbox" data-complete="{{ project.slug }}"> Mark as complete</label>
-  <span class="pill">⏱ {{ project.time }}</span>
-</div>
+{%- set info = LEVEL_INFO[project.level] -%}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('site.home') }}#catalogue">{{ icon("chevron-left", 14) }} Projects</a>
+  <span>/</span>
+  <span>{{ info[1] }} · Project {{ project.order }}</span>
+</nav>
 
-<div class="tabs" role="tablist">
-  <button data-tab="overview">Overview</button>
-  <button data-tab="steps">Build it step by step</button>
-  <button data-tab="architecture">Architecture</button>
-  <button data-tab="code">Code</button>
-  <button data-tab="tests">Tests</button>
-  <button data-tab="exercises">Exercises</button>
-</div>
-
-<section class="tab-panel" id="tab-overview">
-  <div class="grid-3">
-    <div class="card"><h4>🐍 Python skills</h4><ul>{% for s in project.python_skills %}<li>{{ s }}</li>{% endfor %}</ul></div>
-    <div class="card"><h4>🧱 OOP concepts</h4><ul>{% for s in project.oop_concepts %}<li>{{ s }}</li>{% endfor %}</ul></div>
-    <div class="card"><h4>✨ Clean-code practices</h4><ul>{% for s in project.clean_code %}<li>{{ s }}</li>{% endfor %}</ul></div>
+<header class="page-head project-head">
+  <span class="emoji-tile lg" aria-hidden="true">{{ project.icon }}</span>
+  <div class="grow">
+    <div class="lesson-meta-row">
+      <span class="pill {{ info[3] }}">{{ info[1] }}</span>
+      <span class="pill">{{ icon("clock", 12) }} {{ project.time }}</span>
+      <span class="pill">{{ icon("file", 12) }} {{ files | length }} files</span>
+      <span class="pill">{{ icon("flask", 12) }} {{ project.test_count }} tests</span>
+      <span class="pill good" data-done-pill="{{ project.slug }}" hidden>{{ icon("check", 12) }} Completed</span>
+    </div>
+    <h1>{{ project.title }}</h1>
+    <p class="lead">{{ project.summary }}</p>
   </div>
-  <div class="grid-2">
-    <div class="card"><h4>✅ Features</h4><ul>{% for s in project.features %}<li>{{ s }}</li>{% endfor %}</ul></div>
-    <div class="card"><h4>▶ Run it yourself</h4>
-      <p>From the repository root:</p>
-      <pre class="cmd"><code># terminal version
+</header>
+
+<div class="row gap actions">
+  <a class="btn primary" href="/play/{{ project.slug }}/">{{ icon("play", 15) }} Open the app</a>
+  <button type="button" class="btn" data-tab-link="steps">{{ icon("list", 15) }} Build it step by step</button>
+  <button type="button" class="btn" data-tab-link="tests">{{ icon("flask", 15) }} Run the tests</button>
+  <button type="button" class="btn" data-tab-link="code">{{ icon("code", 15) }} Read the code</button>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Project sections">
+  <button type="button" role="tab" data-tab="overview">Overview</button>
+  <button type="button" role="tab" data-tab="steps">Build it <span class="count">{{ project.steps | length }}</span></button>
+  <button type="button" role="tab" data-tab="architecture">Architecture</button>
+  <button type="button" role="tab" data-tab="code">Code <span class="count">{{ files | length }}</span></button>
+  <button type="button" role="tab" data-tab="tests">Tests <span class="count">{{ project.test_count }}</span></button>
+  <button type="button" role="tab" data-tab="exercises">Exercises <span class="count">{{ project.exercises | length }}</span></button>
+</div>
+
+<section class="tab-panel" id="tab-overview" role="tabpanel">
+  <div class="skill-grid">
+    {% for ico, title, items in [("terminal", "Python skills", project.python_skills), ("box", "OOP concepts", project.oop_concepts), ("spark", "Clean-code practices", project.clean_code)] %}
+      <div class="card skill-card">
+        <h4>{{ icon(ico, 14) }} {{ title }}</h4>
+        <ul>{% for s in items %}<li>{{ s }}</li>{% endfor %}</ul>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="split">
+    <div class="card skill-card">
+      <h4>{{ icon("check", 14) }} Features</h4>
+      <ul class="checks">{% for s in project.features %}<li>{{ s }}</li>{% endfor %}</ul>
+    </div>
+    <div class="card skill-card">
+      <h4>{{ icon("terminal", 14) }} Run it yourself</h4>
+      <p class="muted small">From the repository root:</p>
+      <pre class="cmd"><code><span class="c"># terminal version</span>
 {{ project.cli_command }}
 
-# its own web app on http://127.0.0.1:5001
+<span class="c"># its own web app on http://127.0.0.1:5001</span>
 {{ project.web_command }}
 
-# its tests
+<span class="c"># its tests</span>
 python -m pytest projects/{{ project.level }}/{{ project.slug }}/tests</code></pre>
     </div>
   </div>
   <article class="prose">{{ project.body | markdown }}</article>
 </section>
 
-<section class="tab-panel" id="tab-steps">
+<section class="tab-panel" id="tab-steps" role="tabpanel">
   <p class="muted">Build it yourself in a new folder, following these steps in order. Each step names the files it touches; click one to read the finished version.</p>
   <ol class="steps">
     {% for step in project.steps %}
       <li>
         <h3>{{ step.title }}</h3>
         <div class="prose">{{ step.body | markdown }}</div>
-        {% if step.files %}<div class="pills">{% for f in step.files %}<a class="pill file" href="#code" data-open-file="{{ f }}">📄 {{ f }}</a>{% endfor %}</div>{% endif %}
+        {% if step.files %}<div class="chips">{% for f in step.files %}<a class="pill file" href="#code" data-open-file="{{ f }}">{{ icon("file", 11) }} {{ f }}</a>{% endfor %}</div>{% endif %}
       </li>
     {% endfor %}
   </ol>
 </section>
 
-<section class="tab-panel" id="tab-architecture">
-  <h3>Class diagram</h3>
+<section class="tab-panel" id="tab-architecture" role="tabpanel">
+  <h3 class="sub-title">Class diagram</h3>
   {{ project.architecture | mermaid }}
-  {% if project.flow %}<h3>How a request flows through the code</h3>{{ project.flow | mermaid }}{% endif %}
-  <h3>Layers (the same in every project)</h3>
+  {% if project.flow %}<h3 class="sub-title">How a request flows through the code</h3>{{ project.flow | mermaid }}{% endif %}
+  <h3 class="sub-title">Layers (the same in every project)</h3>
   {{ '''flowchart TB
   subgraph Interfaces["Interfaces: thin, no business rules"]
     CLI["cli.py<br/>input() / print()"]
@@ -78,30 +107,50 @@ python -m pytest projects/{{ project.level }}/{{ project.slug }}/tests</code></p
   TESTS -.checks.-> LOGIC''' | mermaid }}
 </section>
 
-<section class="tab-panel" id="tab-code">
+<section class="tab-panel" id="tab-code" role="tabpanel">
   <div class="code-view">
-    <div class="file-list">
-      {% for name, _ in files %}<button data-file="{{ name }}" {% if loop.first %}class="active"{% endif %}>{{ name }}</button>{% endfor %}
+    <div class="file-list" role="list">
+      {% for name, _ in files %}<button type="button" data-file="{{ name }}" {% if loop.first %}class="active"{% endif %}>{{ icon("file", 13) }}<span>{{ name }}</span></button>{% endfor %}
     </div>
     <div class="file-body">
-      {% for name, code in files %}<div class="file" data-file-body="{{ name }}" {% if not loop.first %}hidden{% endif %}><div class="file-name">projects/{{ project.level }}/{{ project.slug }}/{{ name }}</div>{{ code }}</div>{% endfor %}
+      {% for name, code in files %}<div class="file" data-file-body="{{ name }}" {% if not loop.first %}hidden{% endif %}><div class="file-name">{{ icon("code", 13) }} projects/{{ project.level }}/{{ project.slug }}/{{ name }}</div>{{ code }}</div>{% endfor %}
     </div>
   </div>
 </section>
 
-<section class="tab-panel" id="tab-tests">
-  <p>The tests check the domain logic directly (no browser, no keyboard), which is exactly why the logic lives in its own module.</p>
-  <button class="btn primary" id="run-tests" data-slug="{{ project.slug }}">▶ Run pytest</button>
-  <pre class="terminal" id="test-output">Click the button to run this project's tests.</pre>
+<section class="tab-panel" id="tab-tests" role="tabpanel">
+  <div class="test-panel card">
+    <div class="test-head">
+      <span class="status-icon">{{ icon("flask", 18) }}</span>
+      <div class="grow">
+        <b>{{ project.test_count }} tests check the domain logic directly</b>
+        <p class="muted small">No browser, no keyboard: that is exactly why the logic lives in its own module.</p>
+      </div>
+      <button type="button" class="btn primary" id="run-tests" data-slug="{{ project.slug }}">{{ icon("play", 14) }} Run pytest</button>
+    </div>
+    <div class="test-status" id="test-status" hidden></div>
+    <pre class="terminal" id="test-output">Press "Run pytest" to run this project's tests on your machine.</pre>
+  </div>
 </section>
 
-<section class="tab-panel" id="tab-exercises">
+<section class="tab-panel" id="tab-exercises" role="tabpanel">
   <p class="muted">Extend the project. Each exercise practises one more skill; write a test first.</p>
-  <ol class="exercises">{% for e in project.exercises %}<li>{{ e | markdown }}</li>{% endfor %}</ol>
+  <ol class="exercises">{% for e in project.exercises %}<li><span class="ex-num">{{ loop.index }}</span><div class="prose">{{ e | markdown }}</div></li>{% endfor %}</ol>
 </section>
 
-<nav class="prevnext">
-  {% if prev %}<a class="card" href="{{ url_for('site.project', slug=prev.slug) }}"><small>← Previous project</small>{{ prev.icon }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
-  {% if next %}<a class="card right" href="{{ url_for('site.project', slug=next.slug) }}"><small>Next project →</small>{{ next.icon }} {{ next.title }}</a>{% endif %}
-</nav>
+<div class="lesson-foot">
+  <button type="button" class="btn big primary" data-complete="{{ project.slug }}" aria-pressed="false">
+    {{ icon("check", 18) }} <span data-complete-label>Mark as complete</span>
+  </button>
+  <nav class="pager" aria-label="More projects">
+    {% if prev %}
+      <a class="pager-card" href="{{ url_for('site.project', slug=prev.slug) }}"><small>{{ icon("arrow-left", 12) }} Previous project</small><b>{{ prev.icon }} {{ prev.title }}</b></a>
+    {% else %}<span></span>{% endif %}
+    {% if next %}
+      <a class="pager-card next" href="{{ url_for('site.project', slug=next.slug) }}"><small>Next project {{ icon("arrow-right", 12) }}</small><b>{{ next.icon }} {{ next.title }}</b></a>
+    {% else %}
+      <a class="pager-card next" href="{{ url_for('site.progress') }}"><small>You reached the end {{ icon("arrow-right", 12) }}</small><b>See your progress and what is next</b></a>
+    {% endif %}
+  </nav>
+</div>
 {% endblock %}

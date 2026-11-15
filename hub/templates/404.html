@@ -1,3 +1,11 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Not found{% endblock %}
-{% block content %}<h1>Page not found</h1><p class="lead">That page doesn't exist. <a href="{{ url_for('site.home') }}">Back to the start</a>.</p>{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <span class="empty-icon">{{ icon("target", 20) }}</span>
+  <h1>Page not found</h1>
+  <p class="lead">That page doesn't exist. Every project and guide is one click from home.</p>
+  <a class="btn" href="{{ url_for('site.home') }}">{{ icon("arrow-left", 16) }} Back to the start</a>
+</div>
+{% endblock %}

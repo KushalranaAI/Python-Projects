@@ -49,6 +49,5 @@ def highlight_file(path: Path) -> Markup:
 
 
 def pygments_css() -> str:
-    light = HtmlFormatter(style="friendly").get_style_defs(".highlight")
-    dark = HtmlFormatter(style="github-dark").get_style_defs(".highlight")
-    return f"{light}\n@media (prefers-color-scheme: dark) {{\n{dark}\n}}\n"
+    # Code stays dark in both themes (one syntax palette across the family); app.css sets the background.
+    return HtmlFormatter(style="github-dark").get_style_defs(".highlight")

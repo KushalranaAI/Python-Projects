@@ -24,7 +24,7 @@
   <h3 style="margin-top:0">🛡️ How strong is my password?</h3>
   <div class="pp-row"><input type="password" name="check" placeholder="Type a password" style="flex:1" autocomplete="off"><button class="pp-btn">Check</button></div>
   {% if report %}
-    {% set colors = ['#c4320a','#e8590c','#f59f00','#2f9e44','#12805c'] %}
+    {% set colors = ['var(--bad, #ef4444)','var(--hot, #f97316)','var(--warm, #eab308)','var(--good, #22c55e)','var(--accent, #10b981)'] %}
     <p class="pp-big" style="color:{{ colors[report.score] }}">{{ report.label }}</p>
     <div class="pp-bar"><span style="width:{{ (report.score + 1) * 20 }}%;background:{{ colors[report.score] }}"></span></div>
     <p>~{{ report.entropy_bits }} bits · an offline attacker guessing 10 billion/s needs about <b>{{ report.crack_time }}</b>.</p>

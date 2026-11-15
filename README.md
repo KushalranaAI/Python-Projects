@@ -13,6 +13,30 @@ python start.py                                         # installs Flask etc. if
 
 Requires Python 3.10+. Nothing else: no Node, no database server.
 
+Part of **[Learn in Public](https://kushalranaai.github.io/learn-in-public/)**: free roadmaps by
+[Kushal Rana](https://kushalranaai.github.io/), from your first class to production AI systems. Python Projects is
+stage 1, *Write code*. Take it after [OOP All-in-One](https://kushalranaai.github.io/OOP-All-In-One/); go on to
+[ML 1 → 100](https://kushalranaai.github.io/machine-learning-1-to-100/) next.
+
+## The website
+
+It looks and works like the other Learn in Public apps (System Learn, LLM 1 → 100, RAG in 30 Days, AI Engineer Path,
+ML 1 → 100, OOP All-in-One): the same dark-first design, emerald accent, Inter and JetBrains Mono type, top bar and
+footer. If you've used one of them, you already know your way around this one.
+
+- **Home**: where to start or continue, four ways in (beginner, intermediate, advanced, guides), how every project
+  works, and the full catalogue with a done mark on each project.
+- **Project pages**: Overview (skills, OOP concepts, clean-code practices, features), *Build it* step by step,
+  Architecture (class and flow diagrams), Code (every file, highlighted), Tests (run the project's pytest suite and see
+  pass or fail) and Exercises. **Open the app** runs the project's own Flask UI inside the site.
+- **Course outline** beside every project and guide: three levels and the 12 guides, each with your progress.
+- **Progress**: mark a project complete when it runs and its tests pass. The site shows what is next. Progress is
+  stored only in your browser (`pp-progress` in localStorage).
+- **Roadmaps** (top bar): every Learn in Public roadmap, which one you're in and which to take next. It saves your
+  progress here so the [hub](https://kushalranaai.github.io/learn-in-public/) can show it next to the others.
+- **Light or dark** (button at the top right; dark is the default). Works on phones and with the keyboard. The fonts
+  are bundled, so the site works offline.
+
 ---
 
 ## What you'll learn
@@ -86,7 +110,7 @@ They live in [`guides/`](guides) and on the website.
 ```bash
 python -m projects.beginner.todo_list add "Write tests" -p high     # any project's CLI
 python -m projects.advanced.kanban_board.web                         # any project's own web app (port 5001)
-python -m pytest                                                     # all 340 tests
+python -m pytest                                                     # all tests: 295 project tests + site checks
 python -m pytest projects/intermediate/bank_system -v                # one project's tests
 ```
 
@@ -96,8 +120,11 @@ Project data (to-do lists, databases…) is stored in `instance/`. It's git-igno
 
 ```
 start.py        one-command launcher for the learning website
-hub/            the Flask website: catalog, project pages, code viewer, test runner, guides
-projects/       the 20 projects (+ ui_kit, shared templates and data-path helpers)
+hub/            the Flask website: catalog, project pages, code viewer, test runner, guides, progress
+  static/design/  shared Learn in Public files, byte-identical in every app: tokens.css, base.css, roadmaps.js
+                  (change them in the learn-in-public hub repo and copy them across, never here)
+  static/app.css  this site's own styles, on top of the shared ones
+projects/       the 20 projects (+ ui_kit: the shared project UI styles, on the same design tokens)
 guides/         12 Markdown guides
 tests/          site-wide checks (every page renders, every project's metadata is complete)
 ```
@@ -106,3 +133,10 @@ The website only listens on `127.0.0.1`, because its "Run the tests" button exec
 
 ## License
 MIT
+
+Fonts in `hub/static/vendor/fonts/` (Inter, JetBrains Mono) are under the SIL Open Font License 1.1; their licence
+texts sit next to them.
+
+---
+Built by **Kushal Rana**: [Portfolio](https://kushalranaai.github.io/) · [LinkedIn](https://www.linkedin.com/in/kushal-rana) ·
+[YouTube](https://www.youtube.com/@naaku-o2x) · [X](https://x.com/KushalranaAI) · [Medium](https://kushalrana448.medium.com/)

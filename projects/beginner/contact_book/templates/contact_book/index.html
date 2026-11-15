@@ -37,7 +37,7 @@
   <table class="pp-table">
     {% for p in contacts %}
     <tr>
-      <td style="width:42px"><span style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700">{{ p.initials }}</span></td>
+      <td style="width:42px"><span style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent, #fff);font-weight:700">{{ p.initials }}</span></td>
       <td><b>{{ '★ ' if p.favorite }}{{ p.name }}</b><br><span class="pp-muted">{{ p.company }}</span></td>
       <td>{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}<br>{{ p.phone }}</td>
       <td>{% for t in p.tags %}<span class="pp-pill">#{{ t }}</span>{% endfor %}</td>

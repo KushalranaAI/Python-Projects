@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set section = "progress" %}
+{% block title %}Your progress{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Your progress</p>
+  <h1>Twenty programs, one habit.</h1>
+  <p class="lead">Mark a project complete when it runs, its tests pass and you could rebuild it. Progress is stored only in this browser.</p>
+</header>
+
+<div class="path-progress card">
+  <div class="grow">
+    <div class="row between">
+      <b>Projects complete</b>
+      <span class="muted small"><span data-progress-count>0</span> of {{ catalog.projects() | length }}</span>
+    </div>
+    <span class="meter big"><span data-progress-meter></span></span>
+  </div>
+  <a class="btn primary" href="{{ url_for('site.project', slug=levels['beginner'][0].slug) }}" data-continue>
+    <span data-continue-label>Start with project 1</span> {{ icon("arrow-right", 16) }}
+  </a>
+</div>
+
+{% for level, items in levels.items() %}
+  <h2 class="part">{{ LEVEL_INFO[level][0] }} {{ LEVEL_INFO[level][1] }} <span class="part-count"><span data-level-done="{{ level }}">0</span>/{{ items | length }}</span></h2>
+  <div class="module open">
+    <ol class="lessons">
+      {% for p in items %}
+        <li data-next-marker="{{ p.slug }}">
+          <a href="{{ url_for('site.project', slug=p.slug) }}">
+            <span class="lesson-status" data-done="{{ p.slug }}">{{ icon("check", 12) }}</span>
+            <span class="lesson-main">
+              <span class="lesson-title"><span class="lesson-id">{{ p.icon }}</span>{{ p.title }}</span>
+              <span class="lesson-learn">{{ p.summary }}</span>
+            </span>
+            <span class="lesson-meta"><span class="pill accent up-next">Up next</span> {{ icon("clock", 13) }} {{ p.time }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+{% endfor %}
+
+<p class="footnote row gap">
+  <button type="button" class="btn small ghost" data-progress-reset>{{ icon("rotate", 13) }} Reset progress</button>
+  <span>Clears the completed marks in this browser only. Your project data in <code>instance/</code> is untouched.</span>
+</p>
+
+<section class="family-next">
+  <kr-next-roadmap current="python" heading="After the 20 projects"></kr-next-roadmap>
+</section>
+{% endblock %}

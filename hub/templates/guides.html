@@ -1,12 +1,22 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set section = "guides" %}
 {% block title %}Guides{% endblock %}
 {% block content %}
-<h1>📘 Guides</h1>
-<p class="lead">Short, practical chapters on writing Python that other people (and future you) can read, test and change.
-  Every project page links back to the guides it practises.</p>
-<div class="grid-cards">
+<header class="page-head">
+  <p class="eyebrow">Guides</p>
+  <h1>The skills behind the projects.</h1>
+  <p class="lead">Short, practical chapters on writing Python that other people (and future you) can read, test and change.
+    Every project practises a few of them.</p>
+</header>
+<div class="cards three guide-grid">
   {% for g in guides %}
-    <a class="card" href="{{ url_for('site.guide', slug=g.slug) }}"><div class="card-top"><span class="icon">{{ g.icon }}</span><span class="num">Guide {{ g.order }}</span></div><h3>{{ g.title }}</h3><p>{{ g.summary }}</p></a>
+    <a class="card guide-card" href="{{ url_for('site.guide', slug=g.slug) }}">
+      <span class="pc-top"><span class="emoji-tile" aria-hidden="true">{{ g.icon }}</span><span class="pc-num">Guide {{ '%02d' % g.order }}</span></span>
+      <h3>{{ g.title }}</h3>
+      <p>{{ g.summary }}</p>
+      <span class="entry-go">Read {{ icon("arrow-right", 14) }}</span>
+    </a>
   {% endfor %}
 </div>
 {% endblock %}

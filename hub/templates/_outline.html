@@ -1,0 +1,45 @@
+{# The course outline beside project and guide pages (a drawer below 1000px). Done markers are painted by app.js. #}
+{% from "_icons.html" import icon %}
+{%- set active_slug = project.slug if project is defined and project else (current_project.slug if current_project else "") -%}
+{%- set active_level = project.level if project is defined and project else (current_project.level if current_project else "") -%}
+{%- set active_guide = guide.slug if guide is defined and guide else "" -%}
+<nav class="outline" id="outline" aria-label="Course outline">
+  <div class="side-heading"><span>20 projects</span><span><b data-progress-count>0</b>/{{ catalog.projects() | length }} done</span></div>
+  {% for level, items in catalog.by_level().items() %}
+    <details class="nav-section" {% if active_level == level or (not active_level and not active_guide and loop.first) %}open{% endif %}>
+      <summary>
+        <span class="ring-wrap" title="{{ LEVEL_INFO[level][1] }}">
+          <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-track"/><circle cx="18" cy="18" r="15" class="ring-fill" data-level-ring="{{ level }}" stroke-dasharray="0 100"/></svg>
+          <span class="ring-emoji" aria-hidden="true">{{ LEVEL_INFO[level][0] }}</span>
+        </span>
+        <span class="nav-title">{{ LEVEL_INFO[level][1] }}</span>
+        <span class="count"><span data-level-done="{{ level }}">0</span>/{{ items | length }}</span>
+        {{ icon("chevron-down", 14, "caret") }}
+      </summary>
+      <ul>
+        {% for p in items %}
+          <li><a href="{{ url_for('site.project', slug=p.slug) }}" class="{{ 'active' if p.slug == active_slug }}" {% if p.slug == active_slug %}aria-current="page"{% endif %}>
+            <span class="status" data-done="{{ p.slug }}">{{ icon("circle", 15, "s-new") }}{{ icon("circle-check", 15, "s-done") }}</span>
+            <span class="o-title">{{ p.title }}</span>
+          </a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endfor %}
+  <div class="side-heading guides-heading"><span>Guides</span><span>{{ catalog.guides() | length }}</span></div>
+  <details class="nav-section" {% if active_guide %}open{% endif %}>
+    <summary>
+      <span class="ring-wrap plain">{{ icon("guides", 14) }}</span>
+      <span class="nav-title">Clean-code guides</span>
+      <span class="count">{{ catalog.guides() | length }}</span>
+      {{ icon("chevron-down", 14, "caret") }}
+    </summary>
+    <ul>
+      {% for g in catalog.guides() %}
+        <li><a href="{{ url_for('site.guide', slug=g.slug) }}" class="{{ 'active' if g.slug == active_guide }}" {% if g.slug == active_guide %}aria-current="page"{% endif %}>
+          <span class="status num">{{ '%02d' % g.order }}</span><span class="o-title">{{ g.title }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  </details>
+</nav>

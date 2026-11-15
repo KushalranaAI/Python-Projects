@@ -1,13 +1,30 @@
 {# Overrides projects/ui_kit/templates/project_base.html when a project runs inside the hub. #}
 {% extends "base.html" %}
-{% block title %}{{ current_project.title if current_project else "Project" }}{% endblock %}
+{% from "_icons.html" import icon %}
+{% set section = "projects" %}
+{% set with_outline = current_project is not none %}
+{% block title %}{{ current_project.title if current_project else "Project" }} · Live app{% endblock %}
 {% block head %}{% include "project_widgets.html" %}{% endblock %}
+{% block main_class %} play-page{% endblock %}
 {% block content %}
 {% if current_project %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('site.project', slug=current_project.slug) }}">{{ icon("chevron-left", 14) }} {{ current_project.title }}</a>
+  <span>/</span>
+  <span>Live app</span>
+</nav>
 <div class="play-bar">
-  <span>▶ Live app: <b>{{ current_project.icon }} {{ current_project.title }}</b></span>
-  <span><a href="{{ url_for('site.project', slug=current_project.slug) }}#steps">Build guide</a> · <a href="{{ url_for('site.project', slug=current_project.slug) }}#code">Code</a></span>
+  <span class="emoji-tile" aria-hidden="true">{{ current_project.icon }}</span>
+  <div class="grow">
+    <p class="eyebrow"><span class="pulse"></span> Live app</p>
+    <h1>{{ current_project.title }}</h1>
+  </div>
+  <div class="row gap">
+    <a class="btn small" href="{{ url_for('site.project', slug=current_project.slug) }}#steps">{{ icon("list", 13) }} Build guide</a>
+    <a class="btn small" href="{{ url_for('site.project', slug=current_project.slug) }}#code">{{ icon("code", 13) }} Code</a>
+  </div>
 </div>
+<p class="hint play-hint">This is the project's real Flask blueprint, running on your machine. Its data lives in <code>instance/</code>.</p>
 {% endif %}
 <div class="play-area">{% block project %}{% endblock %}</div>
 {% endblock %}

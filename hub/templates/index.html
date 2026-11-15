@@ -1,59 +1,169 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
+{% from "_icons.html" import icon %}
+{% set section = "home" %}
+{% block title %}Learn Python by building 20 apps{% endblock %}
+{% block main_class %} home{% endblock %}
 {% block content %}
+{%- set first = levels["beginner"][0] -%}
 <section class="hero">
-  <p class="eyebrow">20 end-to-end projects · 10 beginner · 5 intermediate · 5 advanced</p>
-  <h1>Learn to write <span class="grad">clean, object-oriented Python</span> by building real apps.</h1>
-  <p class="lead">Every project is a complete program: well-named classes for the problem, pure logic you can test,
-    a command-line interface, and a small Flask web UI you can use right here. Each one comes with a step-by-step
-    build guide, diagrams, the full source code and its test suite.</p>
-  <div class="row">
-    <a class="btn primary" href="{{ url_for('site.project', slug=levels['beginner'][0].slug) }}">Start with project 1 →</a>
-    <a class="btn" href="{{ url_for('site.guides') }}">Read the clean-code guides</a>
+  <div class="hero-copy">
+    <p class="eyebrow">Open source · runs locally · no account</p>
+    <h1>Learn Python by <em>building</em> 20 apps.</h1>
+    <p class="lead">Clean, object-oriented Python, one complete program at a time: classes that model the problem, pure logic
+      you can test, a command line and a small web UI you can use right here.</p>
+    <div class="row gap">
+      <a class="btn primary big" href="{{ url_for('site.project', slug=first.slug) }}" data-continue>
+        <span data-continue-label>Start with project 1</span> {{ icon("arrow-right", 18) }}
+      </a>
+      <a class="btn big" href="{{ url_for('site.guides') }}">Read the guides</a>
+    </div>
+    <p class="hero-stats">
+      <span><b>{{ catalog.projects() | length }}</b> projects</span>
+      <span><b>{{ guides | length }}</b> guides</span>
+      <span><b>{{ catalog.total_tests() }}</b> tests</span>
+      <span><b>3</b> levels</span>
+    </p>
   </div>
-  <div class="progress-wrap"><div class="progress"><span id="progress-bar"></span></div><span id="progress-text" class="muted"></span></div>
+
+  {# The product in one picture: the workflow every project follows, with work flowing through it. #}
+  {%- set wires = [
+    "M83,130 C100,130 100,130 118,130",
+    "M179,130 C196,130 196,130 214,130",
+    "M275,130 C315,130 312,66 352,66",
+    "M275,130 C315,130 312,194 352,194",
+    "M244,198 C244,184 244,172 244,160",
+  ] -%}
+  {%- set nodes = [
+    (22, 104, "idea", "Idea", "--warm", none),
+    (118, 104, "box", "Model", "--info", none),
+    (214, 104, "cpu", "Logic", "--accent", 0.64),
+    (214, 198, "flask", "Tests", "--good", 1.0),
+    (352, 40, "terminal", "CLI", "--ai", none),
+    (352, 168, "globe", "Web UI", "--info", none),
+  ] -%}
+  <div class="hero-visual" aria-hidden="true">
+    <svg viewBox="0 0 470 260" class="hero-svg">
+      {% for d in wires %}
+        {%- set i = loop.index0 -%}
+        <g>
+          <path d="{{ d }}" class="hero-wire"/>
+          {% for k in range(3) %}
+            <circle r="3" class="hero-dot{{ ' check' if i == 4 }}"><animateMotion dur="1.8s" repeatCount="indefinite" begin="{{ -k * 0.6 - i * 0.2 }}s" path="{{ d }}"/></circle>
+          {% endfor %}
+        </g>
+      {% endfor %}
+    </svg>
+    {% for x, y, ico, label, color, util in nodes %}
+      <div class="hero-node" style="left: {{ '%.2f' % (x / 470 * 100) }}%; top: {{ '%.2f' % (y / 340 * 100) }}%">
+        <span class="kind-icon" style="--kind: var({{ color }})">{{ icon(ico, 14) }}</span>
+        <span>{{ label }}</span>
+        {% if util is not none %}<i class="hero-util"><b style="width: {{ util * 100 }}%; background: var({{ '--good' if util >= 1 else '--accent' }})"></b></i>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="hero-metrics">
+      <span><small>Tests</small><b class="good">{{ catalog.total_tests() }} passing</b></span>
+      <span><small>Interfaces</small><b>CLI + web</b></span>
+      <span><small>Setup</small><b>1 command</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="resume" data-resume hidden>
+  <h2 class="section-title">Pick up where you left off</h2>
+  <div class="resume-row">
+    <a class="resume-card" href="#" data-resume-next>
+      <span class="resume-icon">{{ icon("play", 18) }}</span>
+      <span class="grow">
+        <small data-resume-kicker>Next project</small>
+        <b data-resume-title></b>
+        <span class="meter"><span data-progress-meter></span></span>
+      </span>
+      {{ icon("arrow-right", 18, "muted") }}
+    </a>
+    <a class="resume-card" href="{{ url_for('site.progress') }}">
+      <span class="resume-icon">{{ icon("progress", 18) }}</span>
+      <span class="grow">
+        <small>Your progress</small>
+        <b><span data-progress-count>0</span> of {{ catalog.projects() | length }} projects complete</b>
+        <span class="muted small">See every level and what is left</span>
+      </span>
+      {{ icon("arrow-right", 18, "muted") }}
+    </a>
+  </div>
 </section>
 
 <section>
-  <h2>How every project is built</h2>
-  <p class="muted">The same professional workflow, 20 times. By the end it's a habit.</p>
-  {{ '''flowchart LR
-  A[💡 Problem &<br/>features] --> B[🧱 Model it:<br/>classes & data]
-  B --> C[⚙️ Pure logic<br/>no input/print]
-  C --> D[🧪 Tests<br/>pytest]
-  D --> E[⌨️ CLI<br/>thin layer]
-  C --> F[🌐 Flask UI<br/>thin layer]
-  E & F --> G[♻️ Refactor<br/>& extend]''' | mermaid }}
-  <div class="grid-3 small-cards">
-    <div class="card"><h4>🧱 Domain first</h4><p>Classes and functions that describe the problem: <code>Game</code>, <code>Account</code>, <code>Library</code>. They never call <code>input()</code> or <code>print()</code>.</p></div>
-    <div class="card"><h4>🔌 Thin interfaces</h4><p>The CLI and the Flask blueprint only translate between the user and the domain, so the same logic powers both.</p></div>
-    <div class="card"><h4>🧪 Tested</h4><p>Because the logic is pure, it's easy to test. Run any project's tests from its page with one click.</p></div>
-  </div>
-</section>
-
-{% for level, items in levels.items() %}
-<section>
-  <h2>{{ LEVEL_INFO[level][0] }} {{ LEVEL_INFO[level][1] }} projects</h2>
-  <p class="muted">{{ LEVEL_INFO[level][2] }}</p>
-  <div class="grid-cards">
-    {% for p in items %}
-      <a class="card project-card" href="{{ url_for('site.project', slug=p.slug) }}">
-        <div class="card-top"><span class="icon">{{ p.icon }}</span><span class="num">#{{ loop.index + (0 if level == 'beginner' else (10 if level == 'intermediate' else 15)) }}</span><span class="done-dot" data-done="{{ p.slug }}"></span></div>
-        <h3>{{ p.title }}</h3>
-        <p>{{ p.summary }}</p>
-        <div class="pills">{% for c in p.oop_concepts[:3] %}<span class="pill accent">{{ c }}</span>{% endfor %}<span class="pill">⏱ {{ p.time }}</span></div>
+  <h2 class="section-title">Four ways in</h2>
+  <div class="entry-grid">
+    {% for level, items in levels.items() %}
+      <a class="card entry" href="{{ url_for('site.project', slug=items[0].slug) }}">
+        <span class="entry-icon">{{ icon(["sprout", "layers", "zap"][loop.index0], 20) }}</span>
+        <h3>{{ LEVEL_INFO[level][1] }} · {{ items | length }} projects</h3>
+        <p>{{ LEVEL_INFO[level][2] }}</p>
+        <span class="entry-go">Start with {{ items[0].title }} {{ icon("arrow-right", 14) }}</span>
       </a>
     {% endfor %}
+    <a class="card entry" href="{{ url_for('site.guides') }}">
+      <span class="entry-icon">{{ icon("guides", 20) }}</span>
+      <h3>Guides · {{ guides | length }} chapters</h3>
+      <p>Naming, type hints, errors, classes, SOLID, testing, Flask and storage: the skills behind every project.</p>
+      <span class="entry-go">Open the guides {{ icon("arrow-right", 14) }}</span>
+    </a>
   </div>
 </section>
-{% endfor %}
 
-<section>
-  <h2>📘 Guides: the skills behind the projects</h2>
-  <div class="grid-cards">
-    {% for g in guides %}
-      <a class="card" href="{{ url_for('site.guide', slug=g.slug) }}"><h3>{{ g.icon }} {{ g.title }}</h3><p>{{ g.summary }}</p></a>
+<section class="how">
+  <h2 class="section-title">How every project works</h2>
+  <div class="how-grid">
+    {% for ico, title, text in [
+      ("box", "Model it", "Name the things in the problem as classes and data: Game, Account, Library. No input() or print()."),
+      ("cpu", "Write the logic", "Pure functions and methods hold the rules, so the same code powers the terminal and the web."),
+      ("flask", "Test it", "pytest checks the logic directly. Run any project's suite from its page with one click."),
+      ("globe", "Ship it", "A thin CLI and a Flask UI on top. Open the live app on the page, then extend it with the exercises."),
+    ] %}
+      <div class="how-step">
+        <span class="how-num">{{ loop.index }}</span>
+        {{ icon(ico, 18, "how-icon") }}
+        <b>{{ title }}</b>
+        <p>{{ text }}</p>
+      </div>
     {% endfor %}
   </div>
+  <p class="footnote">The same workflow twenty times, from a guessing game to an interpreter, so by the end it is a habit.</p>
+</section>
+
+<section id="catalogue" class="catalogue">
+  <h2 class="section-title">All 20 projects</h2>
+  {% set offset = namespace(n=0) %}
+  {% for level, items in levels.items() %}
+    <div class="level-head">
+      <h3><span aria-hidden="true">{{ LEVEL_INFO[level][0] }}</span> {{ LEVEL_INFO[level][1] }}</h3>
+      <span class="muted small">{{ LEVEL_INFO[level][2] }}</span>
+      <span class="level-count"><span data-level-done="{{ level }}">0</span>/{{ items | length }}</span>
+    </div>
+    <div class="cards three project-grid">
+      {% for p in items %}
+        <a class="card project-card" href="{{ url_for('site.project', slug=p.slug) }}" data-card="{{ p.slug }}">
+          <span class="pc-top">
+            <span class="emoji-tile" aria-hidden="true">{{ p.icon }}</span>
+            <span class="pc-num">#{{ offset.n + loop.index }}</span>
+            <span class="status" data-done="{{ p.slug }}" title="Completed">{{ icon("circle", 16, "s-new") }}{{ icon("circle-check", 16, "s-done") }}</span>
+          </span>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.summary }}</p>
+          <span class="chips">
+            <span class="pill {{ LEVEL_INFO[level][3] }}">{{ LEVEL_INFO[level][1] }}</span>
+            <span class="pill">{{ icon("clock", 11) }} {{ p.time }}</span>
+            <span class="pill">{{ icon("flask", 11) }} {{ p.test_count }} tests</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+    {% set offset.n = offset.n + items | length %}
+  {% endfor %}
+</section>
+
+<section class="family-next">
+  <kr-next-roadmap current="python"></kr-next-roadmap>
 </section>
 {% endblock %}
