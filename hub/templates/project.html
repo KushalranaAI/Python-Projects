@@ -27,6 +27,8 @@
   </div>
 </header>
 
+<kr-guide class="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points."></kr-guide>
+
 <div class="row gap actions">
   <a class="btn primary" href="/play/{{ project.slug }}/">{{ icon("play", 15) }} Open the app</a>
   <button type="button" class="btn" data-tab-link="steps">{{ icon("list", 15) }} Build it step by step</button>
@@ -70,7 +72,7 @@
 python -m pytest projects/{{ project.level }}/{{ project.slug }}/tests</code></pre>
     </div>
   </div>
-  <article class="prose">{{ project.body | markdown }}</article>
+  <article class="prose" id="the-article">{{ project.body | markdown }}</article>
 </section>
 
 <section class="tab-panel" id="tab-steps" role="tabpanel">
@@ -137,6 +139,9 @@ python -m pytest projects/{{ project.level }}/{{ project.slug }}/tests</code></p
   <p class="muted">Extend the project. Each exercise practises one more skill; write a test first.</p>
   <ol class="exercises">{% for e in project.exercises %}<li><span class="ex-num">{{ loop.index }}</span><div class="prose">{{ e | markdown }}</div></li>{% endfor %}</ol>
 </section>
+
+{# the write-up has no summary section, so the project's OOP concepts are the key points #}
+<kr-recall world="python" lesson-id="{{ project.slug }}" title="{{ project.title }}" href="{{ url_for('site.project', slug=project.slug) }}" source="#the-article" cues='{{ project.oop_concepts[:6] | tojson | forceescape }}'></kr-recall>
 
 <div class="lesson-foot">
   <button type="button" class="btn big primary" data-complete="{{ project.slug }}" aria-pressed="false">

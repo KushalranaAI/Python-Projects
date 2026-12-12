@@ -153,6 +153,14 @@
     const navCount = $("[data-nav-count]");
     if (navCount) navCount.hidden = !started;
 
+    // the Lantern map on the home page: one stop per project, Pip on the next one. Set through attributes,
+    // because this runs before the <kr-world> module has defined the element.
+    const world = $("kr-world");
+    if (world) {
+      world.setAttribute("places", JSON.stringify(course.map((p) => ({ id: p.slug, title: p.title, href: p.url, done: done[p.slug] ? 1 : 0, total: 1 }))));
+      if (next) { world.setAttribute("here", next.slug); world.setAttribute("resume-href", next.url); world.setAttribute("resume-label", next.title); }
+    }
+
     // the shared Learn in Public switcher saves this so the hub and the other roadmaps can show it
     const switcher = $("kr-roadmaps");
     if (switcher) {

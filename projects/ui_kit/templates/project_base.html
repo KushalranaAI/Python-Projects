@@ -6,15 +6,15 @@
   <title>{% block title %}{{ config.get("PROJECT_TITLE", "Project") }}{% endblock %}</title>
   {# Standalone run (python -m projects.<level>.<name>.web): the Learn in Public family palette, dark first. #}
   <style>
-    :root { color-scheme: dark; --bg: #0a0c10; --bg-2: #0f1218; --panel: #141821; --panel-2: #1a1f2a; --panel-3: #222836;
-            --line: #232937; --line-2: #2e3546; --line-3: #3d4659; --border: var(--line); --text: #e8ebf2; --text-2: #b9c0cf;
-            --muted: #828aa0; --accent: #10b981; --accent-strong: #34d399; --on-accent: #03130c; --good: #22c55e; --ok: var(--good);
-            --warm: #eab308; --hot: #f97316; --bad: #ef4444; --code-bg: #0f1218; --code-text: #d6dbe5;
-            --r-sm: 8px; --r: 12px; --r-lg: 16px; --ring: 0 0 0 3px #10b98140; }
+    :root { color-scheme: dark; --bg: #100f24; --bg-2: #151430; --panel: #1b1a3a; --panel-2: #242347; --panel-3: #302e5a;
+            --line: #2b2a52; --line-2: #3d3b6c; --line-3: #55528a; --border: var(--line); --text: #f1eeff; --text-2: #cbc6e8;
+            --muted: #9a94bf; --accent: #9d8cff; --accent-strong: #b9acff; --on-accent: #14112e; --good: #3ddc84; --ok: var(--good);
+            --warm: #f0d14a; --hot: #ff8a4c; --bad: #ff6b6b; --code-bg: #0c0b1e; --code-text: #dfdbf4;
+            --r-sm: 8px; --r: 12px; --r-lg: 16px; --ring: 0 0 0 3px #9d8cff59; }
     @media (prefers-color-scheme: light) {
-      :root { color-scheme: light; --bg: #f4f6f9; --bg-2: #ffffff; --panel: #ffffff; --panel-2: #f1f3f7; --panel-3: #e5e9f0;
-              --line: #e0e5ed; --line-2: #cfd6e1; --line-3: #b9c2d1; --text: #11151c; --text-2: #374151; --muted: #636c7e;
-              --accent: #059669; --accent-strong: #047857; --on-accent: #ffffff; --good: #16a34a; --warm: #a16207; --hot: #c2410c; --bad: #dc2626; }
+      :root { color-scheme: light; --bg: #f7f2e8; --bg-2: #fffdf8; --panel: #fffdf8; --panel-2: #f3ecdf; --panel-3: #e8dfcd;
+              --line: #e7dfcf; --line-2: #d7ccb7; --line-3: #bdb198; --text: #211d3f; --text-2: #433e68; --muted: #696486;
+              --accent: #5b45e0; --accent-strong: #4a35c8; --on-accent: #ffffff; --good: #15803d; --warm: #946200; --hot: #c2410c; --bad: #d92d20; }
     }
     body { margin: 0; font: 15px/1.55 "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
     a { color: var(--accent-strong); }

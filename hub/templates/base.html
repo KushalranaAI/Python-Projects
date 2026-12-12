@@ -21,7 +21,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='design/base.css') }}">
   <link rel="stylesheet" href="{{ url_for('site.pygments_stylesheet') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='design/lantern.css') }}">
   <script type="module" src="{{ url_for('static', filename='design/roadmaps.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='design/world.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -38,6 +40,7 @@
       <a href="{{ url_for('site.progress') }}" class="{{ 'active' if section == 'progress' }}" {% if section == 'progress' %}aria-current="page"{% endif %} title="Your progress">{{ icon("progress") }} <span class="nav-label">Progress</span></a>
     </nav>
     <kr-roadmaps current="python" total="{{ catalog.projects() | length }}"></kr-roadmaps>
+    <kr-lantern world="python"></kr-lantern>
     <span class="grow"></span>
     <a href="{{ url_for('site.progress') }}" class="nav-count" title="Projects you have completed" data-nav-count hidden>
       <span class="meter thin"><span data-progress-meter></span></span><span><b data-progress-count>0</b>/{{ catalog.projects() | length }}</span>
