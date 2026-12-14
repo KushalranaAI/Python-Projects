@@ -32,4 +32,23 @@
   .pp-bar { height: 8px; border-radius: 99px; background: var(--panel-3, var(--border)); overflow: hidden; }
   .pp-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
   .pp-done { text-decoration: line-through; color: var(--muted); }
+  /* phones and tablets: 40px tap targets, fields never wider than their card, a wide table scrolls inside its card */
+  @media (max-width: 900px) {
+    .pp-card { overflow-x: auto; }
+    .pp-card input, .pp-card select, .pp-card textarea { max-width: 100%; box-sizing: border-box; }
+    .pp-card input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .pp-card select { min-height: 40px; font-size: 1rem; }
+    .pp-row > label { max-width: 100%; }
+    .pp-card label:has(> input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+    .pp-btn { min-height: 40px; justify-content: center; }
+    .pp-btn.small { min-width: 40px; }
+    a.pp-pill { min-height: 40px; padding-inline: 14px; }
+  }
+  /* phones: a project's own two-column layout becomes one column (pp-stack); a letter keyboard gets 40px keys (pp-keys) */
+  @media (max-width: 640px) {
+    .pp-card { padding: 16px 14px; }
+    .pp-stack { grid-template-columns: minmax(0, 1fr) !important; }
+    .pp-keys { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)) !important; }
+    .pp-week { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 4px !important; }
+    .pp-week .pp-btn { flex-direction: column; gap: 0; min-width: 0; }
+  }
 </style>

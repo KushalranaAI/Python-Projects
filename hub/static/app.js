@@ -65,7 +65,11 @@
     if (!window.mermaid) return;
     fontsReady.then(() => {
       const nodes = diagrams.filter((n) => !n.hasAttribute("data-processed") && n.offsetParent !== null);
-      if (nodes.length) mermaid.run({ nodes }).catch((e) => console.error(e));
+      // --w is the diagram's natural width: on a small screen app.css keeps it readable and lets it scroll in its box
+      if (nodes.length) mermaid.run({ nodes }).then(() => nodes.forEach((n) => {
+        const svg = n.querySelector("svg");
+        if (svg && svg.viewBox.baseVal.width) svg.style.setProperty("--w", svg.viewBox.baseVal.width + "px");
+      })).catch((e) => console.error(e));
     });
   }
   function rerenderDiagrams() {
@@ -197,6 +201,7 @@
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
+      if (on) tabBar.scrollLeft = t.offsetLeft - 24;   // on a phone the tab strip scrolls sideways: keep the open tab in view
     });
     $$(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
     history.replaceState(null, "", `#${name}`);

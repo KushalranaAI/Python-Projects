@@ -25,7 +25,7 @@
       <form method="post" action="{{ url_for('.delete', habit_id=h.id) }}" style="display:inline" onsubmit="return confirm('Delete {{ h.name }}?')"><button class="pp-btn small danger">✕</button></form>
     </span>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px">
+  <div class="pp-week" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px">
     {% for day in week %}
       <form method="post" action="{{ url_for('.toggle', habit_id=h.id, day=day.isoformat()) }}">
         <button class="pp-btn {{ '' if h.done_on(day) else 'ghost' }}" style="width:100%;padding:6px 0" title="{{ day.isoformat() }}">

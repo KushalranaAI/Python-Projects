@@ -274,7 +274,7 @@ pre.mermaid svg { max-width: 100%; height: auto; }
   .nav .menu-btn { display: inline-grid; }
   .outline { position: fixed; z-index: 50; left: 0; top: var(--nav-h); bottom: 0; height: auto; width: min(86vw, var(--sidebar-w)); transform: translateX(-102%); transition: transform 0.25s var(--ease); visibility: hidden; }
   .outline.open { transform: none; box-shadow: var(--shadow-lg); visibility: visible; }
-  .code-view { grid-template-columns: 1fr; }
+  .code-view { grid-template-columns: minmax(0, 1fr); }   /* minmax(0): a long code line scrolls in its file box, it never widens the page */
   .file-list { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; }
 }
 @media (max-width: 900px) {
@@ -292,6 +292,42 @@ pre.mermaid svg { max-width: 100%; height: auto; }
   .lessons li > a { grid-template-columns: 22px 1fr; }
   .lessons .lesson-meta { grid-column: 2; }
   .tabs button { padding: 10px 11px; }
+}
+/* Phones and tablets (under 900px): every control is at least 40px to tap, running text is at least 15px,
+   and wide things (code, tables, diagrams) scroll inside their own box. Nothing here applies on a laptop. */
+@media (max-width: 900px) {
+  .nav { gap: 8px; }
+  .nav .icon-btn { width: 40px; height: 40px; }
+  .nav nav a { min-width: 40px; min-height: 40px; justify-content: center; }
+  .nav-count { height: 40px; }
+  .nav .brand { position: relative; }
+  .nav .brand::after { content: ""; position: absolute; inset: -7px; }   /* a 40px tap area around the 26px logo */
+  kr-roadmaps::part(button), kr-lantern::part(button) { min-width: 40px; min-height: 40px; padding: 0; justify-content: center; }
+
+  .btn, .nav-section summary, .file-list button, .pill.file { min-height: 40px; }
+  .btn.small { min-width: 40px; }
+  .pill.file { padding-inline: 12px; }
+  .nav-section li a { padding: 11px 8px; }
+  .main > .crumbs { margin: -8px 0 6px; }
+  .crumbs a { padding: 10px 0; }
+
+  body { font-size: 15px; }
+  .project-card p, .guide-card p, .skill-card ul, .lesson-learn, .hint, .small, .how-step p, .footnote, .card p { font-size: 0.94rem; }
+  :not(pre) > code { overflow-wrap: anywhere; }
+
+  /* a wide diagram keeps its text readable (never under 62% of its drawn size) and scrolls inside its box */
+  pre.mermaid svg { min-width: calc(var(--w, 0px) * 0.62); }
+
+  /* the live app header, the tests header and the progress card: the text keeps its row, the buttons wrap under it */
+  .play-bar .grow, .test-head .grow, .path-progress .grow { flex: 1 1 180px; min-width: 0; }
+}
+/* the smallest phones: the top bar's buttons still fit side by side */
+@media (max-width: 384px) { .nav { gap: 5px; } }
+@media (max-width: 344px) { .nav { gap: 4px; padding-inline: 8px; } .nav .brand { display: none; } }
+@media (max-width: 640px) {
+  /* the hero picture: smaller nodes, so they do not sit on top of each other */
+  .hero-node { min-width: 50px; padding: 4px 6px; gap: 2px; font-size: 0.66rem; }
+  .hero-node .kind-icon { width: 20px; height: 20px; border-radius: 6px; }
 }
 @media print {
   .nav, .outline, .credit, .tabs, .actions, .lesson-foot { display: none !important; }

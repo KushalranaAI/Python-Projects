@@ -21,7 +21,7 @@
     <details {% if loop.first %}open{% endif %}><summary>How the interpreter saw it</summary>
       <p><b>1. Tokens</b><br>{% for kind, text in e.tokens %}<span class="pp-pill pp-mono" title="{{ kind }}">{{ text }} <small class="pp-muted">{{ kind }}</small></span>{% endfor %}</p>
       <p><b>2. Tree</b> (fully parenthesised: <code>{{ e.parenthesised }}</code>)</p>
-      <div style="display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:12px;align-items:start">
+      <div class="pp-stack" style="display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:12px;align-items:start">
         <pre class="pp-mono" style="margin:0">{{ e.tree }}</pre>
         <pre class="mermaid">{{ e.mermaid }}</pre>
       </div>

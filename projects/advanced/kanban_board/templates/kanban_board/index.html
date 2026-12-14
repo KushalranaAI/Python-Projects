@@ -13,6 +13,8 @@
   .kb-add { display: flex; gap: 4px; margin-top: 6px; } .kb-add input { flex: 1; min-width: 0; }
   @media (max-width: 800px) { .kb { grid-template-columns: repeat(4, 220px); } }
 </style>
+{# Four columns side by side and cards you drag with a mouse: on a phone or tablet the hub says so first. #}
+{% if current_project %}<kr-desktop-only what="The Kanban board" back-href="{{ url_for('site.project', slug=current_project.slug) }}" back-label="Back to the project"></kr-desktop-only>{% endif %}
 <div id="msg"></div>
 <div class="kb" id="board"></div>
 <p class="pp-muted">Drag cards between columns. "In progress" and "Review" have <b>WIP limits</b> - the API answers <code>409 Conflict</code> when a column is full.
